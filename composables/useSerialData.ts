@@ -12,73 +12,56 @@ export function useSerialData() {
   const onData = ref<((data: string) => void) | null>(null)
 
   /**
-   * Initialize a new log file in the database
+   * Acquire reader/writer and pump incoming data until the stream ends.
+   * The `finally` guarantees the reader lock is released and nulled however the
+   * loop exits (clean cancel, EOF, or an unplug error) so a later reconnect is
+   * never blocked by a dead, still-locked reader.
    */
-  async function startReading(port: any) {
+  async function startReading(port: SerialPort) {
+    await stopReading() // clean slate
+
+    writer.value = port.writable?.getWriter() ?? null
+    if (!writer.value) throw new Error('Failed to get serial writer')
+
+    reader.value = port.readable?.getReader() ?? null
+    if (!reader.value) throw new Error('Failed to get serial reader')
+
+    // Fresh per-session decoder: stream:true keeps multibyte UTF-8 sequences
+    // intact across arbitrary read-chunk boundaries.
+    const decoder = new TextDecoder()
     try {
-      // Close existing writer if any
-      if (writer.value) {
-        await writer.value.close()
-        writer.value.releaseLock()
-        writer.value = null
-      }
-
-      // Get new writer
-      writer.value = port.writable?.getWriter()
-      if (!writer.value) throw new Error('Failed to get serial writer')
-
-      // Cancel existing reader if any
-      if (reader.value) {
-        await reader.value.cancel()
-        reader.value.releaseLock()
-        reader.value = null
-      }
-
-      // Get new reader
-      reader.value = port.readable?.getReader()
-      if (!reader.value) throw new Error('Failed to get serial reader')
-
       while (true) {
         const { value, done } = await reader.value.read()
         if (done) break
-
-        if (value) {
-          const decodedData = new TextDecoder().decode(value)
-          onData.value?.(decodedData)
-        }
+        if (value) onData.value?.(decoder.decode(value, { stream: true }))
       }
-    } catch (error) {
-      console.error('Failed to start reading:', error)
-      throw error
+    } finally {
+      try { reader.value?.releaseLock() } catch { /* errored/cancelled stream */ }
+      reader.value = null
     }
   }
 
   /**
-   * Stop reading data and clean up resources
+   * Release reader and writer. Defensive: each step is independently guarded so
+   * a dead handle can never wedge teardown.
    */
   async function stopReading() {
-    try {
-      if (reader.value) {
-        await reader.value.cancel()
-        reader.value.releaseLock()
-        reader.value = null
-      }
-
-      if (writer.value) {
-        await writer.value.close()
-        writer.value.releaseLock()
-        writer.value = null
-      }
-    } catch (error) {
-      console.error('Failed to stop reading:', error)
-      throw error
+    if (reader.value) {
+      try { await reader.value.cancel() } catch { /* ignore */ }
+      try { reader.value.releaseLock() } catch { /* ignore */ }
+      reader.value = null
+    }
+    if (writer.value) {
+      try { await writer.value.close() } catch { /* ignore */ }
+      try { writer.value.releaseLock() } catch { /* ignore */ }
+      writer.value = null
     }
   }
 
   /**
-   * Send data to the serial port
+   * Send data to the serial port.
    * @param data - Data to send
-   * @param format - Data format ('ASCII' or 'HEX')
+   * @param format - Data format ('ASCII' | 'HEX' | 'RAW')
    */
   async function sendData(data: Uint8Array | string, format: 'ASCII' | 'HEX' | 'RAW' = 'ASCII') {
     if (!writer.value) return
@@ -90,7 +73,9 @@ export function useSerialData() {
         const bytes = new TextEncoder().encode(data)
         return await writer.value.write(bytes)
       } else if (format === 'HEX' && typeof data === 'string') {
-        const bytes = hexToUint8Array(data)
+        // Single validation chokepoint: every HEX sender (quick command, sender
+        // box, …) goes through the same validate-then-encode path.
+        const bytes = hexToUint8Array(validateAndFormatHex(data))
         return await writer.value.write(bytes)
       }
     } catch (error) {

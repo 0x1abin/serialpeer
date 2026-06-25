@@ -13,7 +13,8 @@ export interface LogConfig {
 }
 
 export const useSerialStore = defineStore('serial', () => {
-  const eventListeners = ref<{ [key: string]: ((event: SerialEvent) => void)[] }>({})
+  // Plain map — the listener arrays are never read reactively.
+  const eventListeners: { [key: string]: ((event: SerialEvent) => void)[] } = {}
 
   const {
     isConnected,
@@ -51,72 +52,77 @@ export const useSerialStore = defineStore('serial', () => {
 
   // Reactive state
   const config = ref<SerialConfig>({
-    portId: '',
     baudRate: 115200,
     dataBits: 8,
     stopBits: 1,
     parity: 'none',
   })
 
+  // Holds an i18n key (or null), rendered via $t() in the UI.
   const error = ref<string | null>(null)
 
   /**
-   * Handle serial port connection
+   * Handle serial port connection.
+   * `startReading` only returns once the read loop ends — cleanly on a
+   * user-initiated disconnect, or via a thrown error when the device is
+   * unplugged. Either way we make sure the connection is fully torn down so the
+   * UI never gets stuck showing "connected" against a dead port.
    */
   async function handleConnect() {
     error.value = null
     try {
-      // 停止所有定时命令
       stopAllTimedCommands()
 
       const serialPort = await connect(config.value)
-      if (!serialPort) {
-        throw new Error('Failed to connect to serial port')
-      }
+      if (!serialPort) return // user cancelled the port picker — stay silent
+
       triggerEvent('connect', { port: serialPort })
       await startReading(serialPort)
     } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Connection failed'
-      throw err
+      const name = (err as Error)?.name
+      if (name === 'UnsupportedError') {
+        error.value = 'serialConnect.errors.unsupported'
+      } else if (name !== 'NotFoundError') {
+        error.value = 'serialConnect.errors.connectFailed'
+      }
+      // Reset state + release locks (covers unplug mid-session and open failure).
+      await handleDisconnect()
     }
   }
 
   /**
-   * Handle serial port disconnection
+   * Handle serial port disconnection. Idempotent and non-throwing so it is safe
+   * to call from the connect error path and from an unexpected unplug.
    */
   async function handleDisconnect() {
     try {
-      // Stop log recording if active
       if (isLogRecording.value) {
         await stopLogRecording()
       }
-
-      // Stop all timed commands
       stopAllTimedCommands()
       await stopReading()
       await disconnect()
       triggerEvent('disconnect', null)
     } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Disconnection failed'
-      throw err
+      console.error('Disconnect cleanup failed:', err)
     }
   }
 
   function addEventListener(event: string, callback: (e: SerialEvent) => void) {
-    if (!eventListeners.value[event]) {
-      eventListeners.value[event] = []
+    if (!eventListeners[event]) {
+      eventListeners[event] = []
     }
-    eventListeners.value[event].push(callback)
+    eventListeners[event].push(callback)
   }
 
   function removeEventListener(event: string, callback: (e: SerialEvent) => void) {
-    if (eventListeners.value[event]) {
-      eventListeners.value[event] = eventListeners.value[event].filter(cb => cb !== callback)
+    if (eventListeners[event]) {
+      eventListeners[event] = eventListeners[event].filter(cb => cb !== callback)
     }
   }
 
   function triggerEvent(event: string, data: any) {
-    eventListeners.value[event]?.forEach(listener => listener({ key: event, data }))
+    eventListeners[event]?.forEach(listener => listener({ key: event, data }))
   }
 
   onData.value = (data: string) => {
@@ -149,3 +155,5 @@ export const useSerialStore = defineStore('serial', () => {
     removeEventListener,
   }
 })
+
+export type SerialStore = ReturnType<typeof useSerialStore>

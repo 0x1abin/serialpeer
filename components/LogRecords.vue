@@ -85,7 +85,8 @@ function formatDisplayName(timestamp: number): string {
  * Download log file as text
  */
 async function downloadLog(file: LogFile) {
-  const content = file.content.join('\n').replace(/\[\d+(?:;\d+)*m/g, '') // remove color tags
+  // Strip ANSI escape sequences (incl. the ESC byte + non-SGR forms).
+  const content = file.content.join('\n').replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, '')
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
   const timestamp = new Date(file.createdAt).toISOString().replace(/[:.]/g, '-')
   saveAs(blob, `SerialLog_${timestamp}.txt`)
@@ -95,6 +96,7 @@ async function downloadLog(file: LogFile) {
  * Delete log file by ID
  */
 async function deleteLog(id: number) {
+  if (!confirm(t('logRecords.confirmDelete'))) return
   await serialDB.deleteLogFile(id)
   await loadLogFiles()
 }
@@ -111,9 +113,18 @@ function toggleLogging() {
 }
 
 // Lifecycle hooks
-onMounted(() => {
-  loadLogFiles()
-  updateInterval.value = setInterval(loadLogFiles, 1000)
+onMounted(loadLogFiles)
+
+// Only poll while recording (live size + relative timestamps need it). Idle, a
+// 1s full-table read of IndexedDB is pure waste.
+watch(() => store.isLogRecording, (recording) => {
+  if (recording) {
+    if (!updateInterval.value) updateInterval.value = setInterval(loadLogFiles, 1000)
+  } else if (updateInterval.value) {
+    clearInterval(updateInterval.value)
+    updateInterval.value = undefined
+    loadLogFiles() // one final refresh to show the finished file
+  }
 })
 
 onUnmounted(() => {

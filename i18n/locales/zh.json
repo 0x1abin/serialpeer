@@ -20,7 +20,10 @@
     },
     "connect": "连接",
     "disconnect": "断开连接",
-    "connectionError": "连接失败"
+    "errors": {
+      "connectFailed": "连接失败。请检查设备是否已连接且未被其他程序占用。",
+      "unsupported": "当前浏览器不支持 Web Serial，请使用 Chrome 或 Edge。"
+    }
   },
   "serialSender": {
     "title": "发送数据",
@@ -73,6 +76,7 @@
     "deleteMode": "删除模式",
     "download": "下载",
     "delete": "删除",
+    "confirmDelete": "确定删除此日志文件？此操作无法撤销。",
     "timeFormat": {
       "justNow": "刚刚",
       "minutesAgo": "{n}分钟前",
