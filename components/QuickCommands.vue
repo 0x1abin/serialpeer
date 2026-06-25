@@ -61,7 +61,7 @@
         </div>
       </div>
 
-      <dialog class="modal" :open="showDialog">
+      <dialog ref="dialogRef" class="modal" @close="showDialog = false">
         <div class="modal-box">
           <h3 class="font-bold text-lg">
             {{ isEditing ? $t('quickCommands.edit') : $t('quickCommands.add') }} {{ $t('quickCommands.quickCommand') }}
@@ -90,6 +90,13 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 const store = useSerialStore()
 const showDialog = ref(false)
+const dialogRef = ref<HTMLDialogElement | null>(null)
+
+// Drive the native modal so we get a backdrop, focus trap and Esc-to-close.
+watch(showDialog, (open) => {
+  if (open) dialogRef.value?.showModal()
+  else dialogRef.value?.close()
+})
 const isEditing = ref(false)
 const editingId = ref<string | null>(null)
 const nameError = ref('')

@@ -20,7 +20,10 @@
     },
     "connect": "Connect",
     "disconnect": "Disconnect",
-    "connectionError": "Connection failed"
+    "errors": {
+      "connectFailed": "Connection failed. Check the device is connected and not in use by another program.",
+      "unsupported": "Web Serial is not supported in this browser. Use Chrome or Edge."
+    }
   },
   "serialSender": {
     "title": "Send Data",
@@ -73,6 +76,7 @@
     "deleteMode": "Delete Mode",
     "download": "Download",
     "delete": "Delete",
+    "confirmDelete": "Delete this log file? This cannot be undone.",
     "timeFormat": {
       "justNow": "Just now",
       "minutesAgo": "{n} minutes ago",

@@ -4,11 +4,11 @@ export function useCommand() {
   const store = useSerialStore()
 
   const quickCommands = ref<QuickCommand[]>(
-    JSON.parse(localStorage.getItem('serialQuickCommands') || '[]')
+    loadJSON<QuickCommand[]>('serialQuickCommands', [])
   )
 
   const timedCommands = ref<TimedCommand[]>(
-    JSON.parse(localStorage.getItem('serialTimedCommands') || '[]')
+    loadJSON<TimedCommand[]>('serialTimedCommands', [])
   )
 
   const timerIds = new Map<string, NodeJS.Timeout>()
@@ -51,17 +51,11 @@ export function useCommand() {
 
   function sendQuickCommand(cmd: QuickCommand) {
     try {
+      // HEX is validated inside sendData (single chokepoint).
       let dataToSend = cmd.command
-      
-      if (cmd.format === 'HEX') {
-        dataToSend = validateAndFormatHex(dataToSend)
-        console.log('HEX dataToSend', dataToSend)
-      }
-      
       if (cmd.addNewline && cmd.format === 'ASCII') {
         dataToSend += '\r\n'
       }
-      
       return store.sendData(dataToSend, cmd.format)
     } catch (error) {
       console.error('Failed to send quick command:', error)
@@ -94,16 +88,20 @@ export function useCommand() {
 
     command.isActive = true
 
+    // Clamp at the chokepoint so a stray (or restored-from-localStorage)
+    // interval of 1ms can never flood the port.
+    const interval = Math.max(100, Number(command.interval) || 100)
+
     if (command.isLoop) {
       const timerId = setInterval(() => {
         sendQuickCommand(quickCommand)
-      }, command.interval)
+      }, interval)
       timerIds.set(command.id, timerId)
     } else {
       const timerId = setTimeout(() => {
         sendQuickCommand(quickCommand)
         stopTimedCommand(command.id)
-      }, command.interval)
+      }, interval)
       timerIds.set(command.id, timerId)
     }
   }

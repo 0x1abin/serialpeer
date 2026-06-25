@@ -1,6 +1,5 @@
 
 export interface SerialConfig {
-  portId: string;
   baudRate: number;
   dataBits: 7 | 8;
   stopBits: 1 | 2;
@@ -8,61 +7,60 @@ export interface SerialConfig {
 }
 
 export function useSerialPort() {
-  const port = ref()
+  const port = ref<SerialPort | null>(null)
   const isConnected = ref(false)
-  const error = ref<string | null>(null)
 
-  async function connect(config: SerialConfig) {
-    try {
-      const newPort = await navigator.serial.requestPort()
-      try {
-        await newPort.open({
-          baudRate: config.baudRate,
-          dataBits: config.dataBits,
-          stopBits: config.stopBits,
-          parity: config.parity
-        })
-        
-        port.value = newPort
-        isConnected.value = true
-        error.value = null
-
-        return port.value
-      } catch (e) {
-        error.value = 'Failed to open serial port. Please check if the device is in use by another program or if the port settings are correct.'
-        console.error('Failed to open serial port:', e)
-        throw new Error(error.value)
-      }
-    } catch (e) {
-      if ((e as Error).name === 'NotFoundError') {
-        error.value = 'No serial port selected'
-      } else {
-        error.value = 'Failed to connect to serial port. Please ensure the device is properly connected.'
-      }
-      console.error('Serial connection failed:', e)
+  /**
+   * Open the serial port. Returns the port, or null if the user cancelled the
+   * picker. Throws (with a stable `.name`) on a real failure so the store can
+   * map it to an i18n'd message.
+   */
+  async function connect(config: SerialConfig): Promise<SerialPort | null> {
+    if (!navigator.serial) {
+      const e = new Error('Web Serial API not supported')
+      e.name = 'UnsupportedError'
       throw e
     }
+
+    let newPort: SerialPort
+    try {
+      newPort = await navigator.serial.requestPort()
+    } catch (e) {
+      if ((e as Error).name === 'NotFoundError') return null // user cancelled the picker
+      throw e
+    }
+
+    await newPort.open({
+      baudRate: config.baudRate,
+      dataBits: config.dataBits,
+      stopBits: config.stopBits,
+      parity: config.parity,
+    })
+
+    port.value = newPort
+    isConnected.value = true
+    return port.value
   }
 
+  /**
+   * Tear down the connection. Never throws — closing an already-unplugged port
+   * rejects, but we must still reset state and release the handle.
+   */
   async function disconnect() {
-    try {
-      if (port.value) {
+    if (port.value) {
+      try {
         await port.value.close()
-        port.value = null
-        isConnected.value = false
-        error.value = null
+      } catch (e) {
+        console.warn('Failed to close serial port:', e)
       }
-    } catch (e) {
-      error.value = 'Failed to disconnect from serial port'
-      console.error(e)
-      throw e
+      port.value = null
     }
+    isConnected.value = false
   }
 
   return {
     isConnected,
-    error,
     connect,
-    disconnect
+    disconnect,
   }
 }

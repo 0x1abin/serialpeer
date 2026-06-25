@@ -1,8 +1,13 @@
-import type { ITerminalEvent } from '@xterm/xterm'
 import type { SerialStore } from '~/stores/serial'
 
+// Payload of xterm's Terminal.onKey (not exported by @xterm/xterm as a type).
+interface TerminalKeyEvent {
+  key: string
+  domEvent: KeyboardEvent
+}
+
 export async function handleKeyboardEvent(
-  e: ITerminalEvent,
+  e: TerminalKeyEvent,
   store: SerialStore
 ) {
   if (!store.isConnected) return
@@ -47,19 +52,16 @@ async function handleCtrlKey(keyCode: number, store: SerialStore) {
   }
 }
 
+// Enter(13/CR), Backspace(8), Tab(9), ESC(27) are sent as their raw keyCode
+// byte. CR for Enter is the conventional serial line ending — intentional.
+const SPECIAL_KEYCODES = [8, 9, 13, 27]
+
 async function handleRegularKey(
-  key: string, 
-  keyCode: number, 
+  key: string,
+  keyCode: number,
   store: SerialStore
 ) {
-  const specialKeyMap: Record<number, string> = {
-    13: '\n',    // Enter
-    8: '\b',     // Backspace
-    27: '\x1B',  // ESC
-    9: '\t',     // Tab
-  }
-
-  if (keyCode in specialKeyMap) {
+  if (SPECIAL_KEYCODES.includes(keyCode)) {
     await store.sendData(new Uint8Array([keyCode]), 'RAW')
   } else {
     await store.sendData(key, 'ASCII')

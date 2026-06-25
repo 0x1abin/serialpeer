@@ -1,4 +1,4 @@
-`<template>
+<template>
   <div class="card bg-base-200">
     <div class="card-body">
       <h2 class="card-title">{{ $t('serialSender.title') }}</h2>
@@ -28,10 +28,10 @@
           </label>
         </div>
 
-        <button 
+        <button
           class="btn btn-primary"
           :disabled="!store.isConnected || !message"
-          @click="store.sendData(message, format)"
+          @click="handleSend"
         >
           {{ $t('serialSender.send') }}
         </button>
@@ -45,6 +45,17 @@ const store = useSerialStore()
 const message = ref('')
 const format = ref<'ASCII' | 'HEX'>('ASCII')
 const autoNewline = ref(false)
+
+function handleSend() {
+  if (!store.isConnected || !message.value) return
+  let data = message.value
+  if (autoNewline.value && format.value === 'ASCII') {
+    data += '\r\n'
+  }
+  // HEX is validated/encoded inside sendData (single chokepoint).
+  store.sendData(data, format.value)
+  message.value = ''
+}
 
 // Watch for format changes
 watch(format, (newFormat) => {

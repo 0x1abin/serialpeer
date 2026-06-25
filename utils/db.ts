@@ -29,14 +29,14 @@ class SerialDB {
     return db.add('logFiles', file)
   }
 
-  async updateLogFile(id: number, content: string[]) {
+  // Single put — caller owns the authoritative content in memory, so there is
+  // no read-modify-write (no lost-update race, no redundant re-read).
+  async updateLogFile(id: number, content: string[], createdAt: number) {
     const db = await this.db
-    const file = await db.get('logFiles', id)
-    if (!file) throw new Error('File not found')
-
     return db.put('logFiles', {
-      ...file,
+      id,
       content,
+      createdAt,
       updatedAt: Date.now()
     })
   }

@@ -8,7 +8,7 @@
     ],
     "types": [
       "@vite-pwa/nuxt",
-      "@types/w3c-web-serial"
+      "w3c-web-serial"
     ]
   }
 }

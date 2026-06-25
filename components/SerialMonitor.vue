@@ -49,29 +49,34 @@ const terminalContainer = ref<HTMLElement | null>(null)
 const isMaximized = ref(false)
 const { terminal, initTerminal, handleResize, dispose } = useTerminal()
 
+// Named so it can be removed on unmount (avoids duplicate writes to a disposed
+// terminal across remount / HMR).
+function writeToTerminal(event: SerialEvent) {
+  if (event?.data) {
+    terminal.value?.write(event.data)
+  }
+}
+
 // 初始化终端
 onMounted(() => {
   if (!terminalContainer.value) return
-  
+
   initTerminal(terminalContainer.value)
-  
+
   // 设置键盘事件监听
   terminal.value?.onKey(e => handleKeyboardEvent(e, store))
-  
+
   // 设置粘贴事件监听
   terminal.value?.onData(handlePasteData)
-  
+
   window.addEventListener('resize', handleResize)
 
-  store.addEventListener('data', (event) => {
-    if (event?.data) {
-      terminal.value?.write(event.data)
-    }
-  })
+  store.addEventListener('data', writeToTerminal)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
+  store.removeEventListener('data', writeToTerminal)
   dispose()
 })
 
@@ -92,15 +97,17 @@ function exportLogs() {
   const buffer = terminal.value.buffer.active
   const lineCount = buffer.length
   const lines: string[] = []
-  
+
   for (let i = 0; i < lineCount; i++) {
     const line = buffer.getLine(i)
     if (line) {
-      lines.push(line.translateToString().trim())
+      // trimRight only — preserve leading indentation; xterm already gives plain
+      // text (escape sequences resolved into cell attributes).
+      lines.push(line.translateToString(true))
     }
   }
-  
-  const content = lines.join('\n').replace(/\[\d+(?:;\d+)*m/g, '') // remove color tags
+
+  const content = lines.join('\n').replace(/\n+$/, '\n') // collapse trailing blank lines
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
   saveAs(blob, `serial-logs-${new Date().toISOString()}.txt`)
 }
