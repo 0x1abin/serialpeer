@@ -161,10 +161,10 @@ defineExpose({
             class="btn btn-ghost btn-sm btn-square"
             :class="{ 
               'text-success': store.isLogRecording,
-              'opacity-50 cursor-not-allowed': !store.isConnected 
+              'opacity-50 cursor-not-allowed': !store.canReceive
             }"
             @click="toggleLogging"
-            :disabled="!store.isConnected"
+            :disabled="!store.canReceive"
             :title="store.isLogRecording ? 
               $t('logRecords.stopRecording') : 
               $t('logRecords.startRecording')"
@@ -232,4 +232,4 @@ defineExpose({
       </div>
     </div>
   </div>
-</template> 
+</template>

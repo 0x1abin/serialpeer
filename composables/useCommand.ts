@@ -49,14 +49,14 @@ export function useCommand() {
     }
   }
 
-  function sendQuickCommand(cmd: QuickCommand) {
+  async function sendQuickCommand(cmd: QuickCommand) {
     try {
       // HEX is validated inside sendData (single chokepoint).
       let dataToSend = cmd.command
       if (cmd.addNewline && cmd.format === 'ASCII') {
         dataToSend += '\r\n'
       }
-      return store.sendData(dataToSend, cmd.format)
+      return await store.sendData(dataToSend, cmd.format)
     } catch (error) {
       console.error('Failed to send quick command:', error)
       throw error
@@ -94,12 +94,12 @@ export function useCommand() {
 
     if (command.isLoop) {
       const timerId = setInterval(() => {
-        sendQuickCommand(quickCommand)
+        void sendQuickCommand(quickCommand).catch(() => stopTimedCommand(command.id))
       }, interval)
       timerIds.set(command.id, timerId)
     } else {
       const timerId = setTimeout(() => {
-        sendQuickCommand(quickCommand)
+        void sendQuickCommand(quickCommand).catch(() => undefined)
         stopTimedCommand(command.id)
       }, interval)
       timerIds.set(command.id, timerId)

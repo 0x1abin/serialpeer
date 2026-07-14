@@ -4,11 +4,12 @@
       <h2 class="card-title">{{ $t('serialSender.title') }}</h2>
       
       <textarea
+        data-testid="serial-message"
         v-model="message"
         class="textarea textarea-bordered w-full"
         rows="3"
         :placeholder="$t('serialSender.placeholder')"
-        :disabled="!store.isConnected"
+        :disabled="!store.canSend"
       ></textarea>
 
       <div class="flex flex-wrap gap-4 justify-between items-center mt-4">
@@ -29,8 +30,9 @@
         </div>
 
         <button
+          data-testid="serial-send"
           class="btn btn-primary"
-          :disabled="!store.isConnected || !message"
+          :disabled="!store.canSend || !message || isSending"
           @click="handleSend"
         >
           {{ $t('serialSender.send') }}
@@ -45,16 +47,24 @@ const store = useSerialStore()
 const message = ref('')
 const format = ref<'ASCII' | 'HEX'>('ASCII')
 const autoNewline = ref(false)
+const isSending = ref(false)
 
-function handleSend() {
-  if (!store.isConnected || !message.value) return
+async function handleSend() {
+  if (!store.canSend || !message.value || isSending.value) return
   let data = message.value
   if (autoNewline.value && format.value === 'ASCII') {
     data += '\r\n'
   }
   // HEX is validated/encoded inside sendData (single chokepoint).
-  store.sendData(data, format.value)
-  message.value = ''
+  isSending.value = true
+  try {
+    await store.sendData(data, format.value)
+    message.value = ''
+  } catch (error) {
+    console.error('Failed to send serial data:', error)
+  } finally {
+    isSending.value = false
+  }
 }
 
 // Watch for format changes

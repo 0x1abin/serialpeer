@@ -60,6 +60,7 @@
         </div>
 
         <button 
+          data-testid="serial-connect"
           class="btn btn-primary w-full" 
           @click="handleConnection"
           :class="{ 'btn-error': store.isConnected }"

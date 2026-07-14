@@ -53,7 +53,7 @@
                 class="btn btn-sm"
                 :class="cmd.isActive ? 'btn-error' : 'btn-success'"
                 @click="() => toggleCommand(cmd)"
-                :disabled="!store.isConnected"
+                :disabled="!store.canSend"
               >
                 {{ cmd.isActive ? $t('timedCommands.stop') : $t('timedCommands.start') }}
               </button>
@@ -163,4 +163,4 @@ function toggleCommand(cmd: TimedCommand) {
     store.startTimedCommand(cmd.id)
   }
 }
-</script> 
+</script>

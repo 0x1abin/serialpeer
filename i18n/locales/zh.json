@@ -22,7 +22,8 @@
     "disconnect": "断开连接",
     "errors": {
       "connectFailed": "连接失败。请检查设备是否已连接且未被其他程序占用。",
-      "unsupported": "当前浏览器不支持 Web Serial，请使用 Chrome 或 Edge。"
+      "unsupported": "当前浏览器不支持 Web Serial，请使用 Chrome 或 Edge。",
+      "remoteSessionActive": "请先离开远程会话，再连接本地串口设备。"
     }
   },
   "serialSender": {
@@ -85,7 +86,148 @@
     }
   },
   "header": {
-    "viewOnGithub": "在 GitHub 上查看"
+    "viewOnGithub": "在 GitHub 上查看",
+    "tagline": "串口工作台",
+    "shareSession": "分享会话",
+    "manageSession": "管理会话"
+  },
+  "peerShare": {
+    "title": "分享串口会话",
+    "subtitle": "为你的串口工作台建立临时直连，或加入一个可信的远程会话。",
+    "close": "关闭分享弹窗",
+    "modeLabel": "选择 P2P 分享方式",
+    "localTools": "本机快捷工具",
+    "role": {
+      "idle": "离线",
+      "host": "分享者",
+      "guest": "访客"
+    },
+    "status": {
+      "idle": "会话未开启",
+      "starting": "正在创建会话…",
+      "waiting": "等待访客加入",
+      "joining": "正在加入会话…",
+      "connected": "P2P 链路已连接",
+      "reconnecting": "正在恢复链路…",
+      "error": "链路需要处理"
+    },
+    "device": {
+      "online": "在线",
+      "offline": "离线"
+    },
+    "permission": {
+      "readOnly": "只读",
+      "control": "可控制"
+    },
+    "errors": {
+      "browserIncompatible": "当前浏览器无法建立 WebRTC 分享会话。",
+      "network": "无法连接信令服务，请检查网络后重试。",
+      "peerUnavailable": "会话不存在或已结束，请向分享者核对邀请。",
+      "sessionFull": "会话已达到 5 位访客上限。",
+      "incompatibleProtocol": "分享者使用了不兼容的 SerialPeer 协议版本。",
+      "connectionFailed": "无法建立 P2P 直连。",
+      "writeDenied": "分享者尚未授予串口写入权限。",
+      "writeFailed": "远程设备未能完成串口写入。",
+      "configuration": "P2P 服务配置无效。",
+      "unknown": "分享会话遇到意外错误。"
+    },
+    "notices": {
+      "hostEnded": "分享者已结束本次串口分享会话。",
+      "kicked": "分享者已将你移出本次串口分享会话。",
+      "dismiss": "关闭通知"
+    },
+    "sessionBar": {
+      "label": "P2P 会话状态",
+      "peerCount": "{count} 位访客",
+      "controlRequests": "{count} 个控制请求",
+      "manage": "管理",
+      "streamGap": "部分串口输出已跳过（{fromSeq}–{toSeq}）。",
+      "announcement": "会话状态：{status}。串口设备：{device}。"
+    },
+    "create": {
+      "tab": "创建分享",
+      "localDevice": "串口",
+      "privateLink": "P2P 直连",
+      "guests": "访客",
+      "deviceReady": "本地串口设备已就绪",
+      "deviceRequired": "请先连接本地串口设备",
+      "readyHint": "访客加入时默认为只读，是否允许发送由你决定。",
+      "connectHint": "关闭面板并连接设备，然后回来创建分享会话。",
+      "starting": "正在建立安全链路…",
+      "action": "创建分享会话"
+    },
+    "join": {
+      "tab": "加入会话",
+      "invitationFound": "已识别邀请链接",
+      "confirmHint": "请核对会话并主动点击加入，页面不会自动建立连接。",
+      "sessionId": "会话 ID",
+      "sessionPlaceholder": "sp-…",
+      "displayName": "你的显示名称",
+      "namePlaceholder": "例如：实验室电脑",
+      "rememberName": "在本机记住这个名称",
+      "joining": "正在协商直连…",
+      "action": "加入会话",
+      "privacy": "串口数据通过加密的 WebRTC 链路传输，会话 ID 即邀请凭证。"
+    },
+    "host": {
+      "title": "分享控制台",
+      "subtitle": "邀请协作者，并仅在需要时授予串口写入权限。",
+      "onAir": "会话正在分享",
+      "inviteHint": "扫描二维码或发送链接；访客确认后才会连接。",
+      "sessionId": "会话 ID",
+      "shareLink": "分享邀请链接",
+      "copyLink": "复制链接",
+      "copied": "已复制",
+      "share": "系统分享",
+      "shareTitle": "加入我的 SerialPeer 会话",
+      "shareText": "打开邀请，查看我实时分享的串口会话。",
+      "copyAnnouncement": "邀请链接已复制到剪贴板。",
+      "copyError": "链接复制失败，请手动选择并复制。",
+      "participantsEyebrow": "访问面板",
+      "participants": "参与者（{count}）",
+      "capacity": "已连接 {count}/5",
+      "waiting": "正在等待访客",
+      "waitingHint": "发送上方邀请即可开始协作。",
+      "anonymous": "未命名访客",
+      "requesting": "请求控制",
+      "grantControl": "授予串口写入权限",
+      "revokeControl": "撤销串口写入权限",
+      "denyControl": "拒绝控制请求",
+      "grant": "授权",
+      "revoke": "撤权",
+      "removeGuest": "移除访客",
+      "confirmRemove": "再次点击以移除该访客",
+      "securityNote": "新加入或重连的访客默认为只读，必须由你明确授权。",
+      "endSession": "结束分享",
+      "confirmEnd": "再次点击以结束"
+    },
+    "guest": {
+      "title": "远程串口会话",
+      "subtitle": "主机正在分享实时输出，写入串口始终需要授权。",
+      "connectedHint": "直连链路已就绪，新的串口输出会显示在监视器中。",
+      "deviceOfflineHint": "分享者在线，但其串口设备目前不可用。",
+      "session": "会话",
+      "remoteDevice": "远程设备",
+      "permission": "权限",
+      "requestControl": "请求控制",
+      "requestSent": "请求已发送",
+      "requestAnnouncement": "已向分享者申请串口写入权限。",
+      "controlGranted": "已获得控制权",
+      "controlGrantedHint": "现在可以把本浏览器中的命令发送到分享者设备。",
+      "controlGrantedAnnouncement": "串口写入权限已开启。",
+      "readOnlyAnnouncement": "当前会话为只读。",
+      "leave": "离开会话"
+    },
+    "remote": {
+      "eyebrow": "远程端点",
+      "title": "共享设备",
+      "session": "会话",
+      "device": "串口设备",
+      "permission": "你的权限",
+      "controlHint": "快捷命令和定时发送由本机执行，再传送到分享者设备。",
+      "readOnlyHint": "你可以查看实时输出；发送命令前请向分享者申请控制。",
+      "details": "详情"
+    }
   },
   "common": {
     "cancel": "取消",
@@ -95,4 +237,4 @@
     "delete": "删除",
     "unknown": "未知"
   }
-} 
+}

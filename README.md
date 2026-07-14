@@ -1,104 +1,131 @@
 # SerialPeer
 
-A modern Web serial debugging tool with P2P sharing capabilities, built with Nuxt 3.  
-Providing a sleek interface for serial communication and real-time collaboration.
-
-<p align="center">
-  <b>🚧 P2P sharing feature coming soon! 🚧</b>
-</p>
+SerialPeer is a Nuxt 3 Web Serial console with live peer-to-peer sharing. A host
+connects a serial device, creates a session, and sends its invitation link to up
+to five guests. Guests can watch the output immediately and can write to the
+device only after the host grants control.
 
 ## Features
 
-- 🔌 Serial port connection management
-- 📡 Real-time data monitoring
-- 💾 Data logging with timestamp
-- 📤 Support for ASCII and HEX data formats
-- 🔄 Auto-send functionality
-- 📋 Quick commands management
-- 💻 Cross-platform (works in Chrome and Edge)
-- 🌓 Light/Dark theme support
+- Connect to serial devices, monitor decoded output, and send ASCII or HEX data.
+- Share live serial output over an encrypted WebRTC data channel.
+- Join from an invitation link or session ID, with an explicit confirmation
+  before connecting.
+- Keep every guest read-only by default; hosts approve, revoke, or remove each
+  guest independently.
+- Replay a bounded window of output for guests that join late or reconnect.
+- Record and export logs locally, and manage local quick or timed commands.
+- Use English or Chinese, light/dark themes, and an installable PWA interface.
 
-### Coming Soon
+## Requirements
 
-- 🌐 P2P data sharing via WebRTC
-- 🔗 Session sharing and collaboration
-- 🤝 Command sets sharing
-- 🔒 Secure peer-to-peer connection
+- Node.js 22
+- npm
+- Chrome or Edge for the host (Web Serial and WebRTC support)
+- A WebRTC-capable modern browser for guests that only watch or send remotely
+- HTTPS in production; `http://localhost` is accepted during local development
 
-## Prerequisites
+Web Serial support varies by platform. In particular, Firefox and Safari cannot
+host a serial session. Mobile USB support also depends on the browser and
+device. The host must grant serial-port access from a user gesture.
 
-- Node.js 16.x or later
-- Chrome/Edge browser (with Web Serial API support)
-- USB-Serial device driver installed
-
-## Installation
+## Install and run
 
 ```bash
-# Clone the repository
 git clone https://github.com/0x1abin/serialpeer.git
 cd serialpeer
-
-# Install dependencies
-npm install
-```
-
-## Development
-
-Start the development server:
-
-```bash
+npm ci
+cp .env.example .env
 npm run dev
 ```
 
-The application will be available at `http://localhost:3000`
+Open `http://localhost:3000`.
 
-## Building for Production
+For a production build:
 
 ```bash
-# Build the application
 npm run build
-
-# Preview the production build
 npm run preview
 ```
 
-## Usage
+Static generation remains available through `npm run generate`.
 
-1. **Connect to Serial Port**
-   - Select your serial port settings (baud rate, data bits, etc.)
-   - Click "Connect" to establish connection
+## Share a serial session
 
-2. **Send and Monitor Data**
-   - Enter data in ASCII or HEX format
-   - Real-time data monitoring with timestamp
-   - Clear or export logs as needed
+1. On the host, connect a serial device from **Connection Settings**.
+2. Choose **Share session** and create a session.
+3. Share the generated link or QR code. Treat the invitation link as a secret:
+   possession of its high-entropy session ID allows a guest to ask to join.
+4. A guest opens the link, confirms their display name, and explicitly joins.
+   They can now see new output but cannot send data.
+5. The guest requests control. The host can grant or revoke it from the
+   participant list. The host can also remove a guest or end the whole session.
 
-3. **Quick Commands**
-   - Save frequently used commands
-   - Send with a single click
-   - Share command sets with peers
+Serial traffic uses WebRTC. The default PeerJS Cloud service provides
+**signalling only**: it helps browsers discover each other but does not receive
+the serial data channel. When a direct route cannot be established and you
+configure TURN, the TURN server may relay the still-encrypted WebRTC traffic.
 
-4. **P2P Sharing**
-   - Share your serial session with peers
-   - Real-time collaboration
-   - Secure peer-to-peer connection
-   - No server required for data transfer
+The current sharing scope is intentionally narrow. SerialPeer does **not** sync
+files, saved log files, quick-command sets, timed-command sets, serial settings,
+or output captured before sharing began. Guest logs and saved commands remain
+local to that guest.
 
-## Browser Compatibility
+## PeerJS and ICE configuration
 
-The Web Serial API and WebRTC are supported in:
-- Chrome 89 or later
-- Edge 89 or later
-- Chrome for Android (with USB support)
+Without configuration, SerialPeer uses PeerJS Cloud for signalling and the
+PeerJS default ICE configuration. Production deployments can point the client at a
+self-hosted [PeerServer](https://github.com/peers/peerjs-server) and provide
+their own ICE/TURN servers:
+
+| Environment variable | Purpose | Default |
+| --- | --- | --- |
+| `NUXT_PUBLIC_PEER_HOST` | PeerServer hostname; leave empty for PeerJS Cloud | empty |
+| `NUXT_PUBLIC_PEER_PORT` | PeerServer port | provider default |
+| `NUXT_PUBLIC_PEER_PATH` | PeerServer HTTP path | `/` |
+| `NUXT_PUBLIC_PEER_SECURE` | Use TLS for signalling (`true`/`false`) | `true` |
+| `NUXT_PUBLIC_PEER_ICE_SERVERS_JSON` | JSON array of `RTCIceServer` entries | PeerJS defaults |
+
+Example for a local PeerServer:
+
+```dotenv
+NUXT_PUBLIC_PEER_HOST=peer.example.com
+NUXT_PUBLIC_PEER_PORT=443
+NUXT_PUBLIC_PEER_PATH=/peerjs
+NUXT_PUBLIC_PEER_SECURE=true
+NUXT_PUBLIC_PEER_ICE_SERVERS_JSON=[{"urls":"stun:stun.example.com:3478"},{"urls":"turn:turn.example.com:3478","username":"temporary-user","credential":"temporary-password"}]
+```
+
+Use short-lived TURN credentials in a real deployment. Long-lived credentials
+stored in a public Nuxt runtime configuration are visible to every browser.
+
+## Tests
+
+Unit tests cover protocol validation and the bounded replay buffer. The browser
+test starts an official local PeerServer plus Nuxt, injects a Web Serial device
+at the browser boundary, and drives two isolated browser contexts through the
+real sharing UI.
+
+```bash
+npm run typecheck
+npm test
+npx playwright install chromium
+npm run test:e2e
+```
+
+The end-to-end test never calls PeerJS Cloud and does not require physical
+serial hardware.
+
+## Tech stack
+
+- [Nuxt 3](https://nuxt.com/)
+- [PeerJS](https://peerjs.com/)
+- [Web Serial API](https://developer.mozilla.org/docs/Web/API/Web_Serial_API)
+- [Pinia](https://pinia.vuejs.org/)
+- [DaisyUI](https://daisyui.com/)
+- [xterm.js](https://xtermjs.org/)
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Tech Stack
-
-- [Nuxt 3](https://nuxt.com/) - The Vue.js Framework
-- [WebRTC](https://webrtc.org/) - Real-time communication
-- [Web Serial API](https://developer.mozilla.org/en-US/docs/Web/API/Serial) - Serial communication
-- [DaisyUI](https://daisyui.com/) - UI components
-- [Nuxt Icon](https://github.com/nuxt-modules/icon) - Icon system
+This project is licensed under the MIT License. See `LICENSE` when present in
+the source distribution.

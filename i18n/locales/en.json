@@ -22,7 +22,8 @@
     "disconnect": "Disconnect",
     "errors": {
       "connectFailed": "Connection failed. Check the device is connected and not in use by another program.",
-      "unsupported": "Web Serial is not supported in this browser. Use Chrome or Edge."
+      "unsupported": "Web Serial is not supported in this browser. Use Chrome or Edge.",
+      "remoteSessionActive": "Leave the remote session before connecting a local serial device."
     }
   },
   "serialSender": {
@@ -85,7 +86,148 @@
     }
   },
   "header": {
-    "viewOnGithub": "View on GitHub"
+    "viewOnGithub": "View on GitHub",
+    "tagline": "Serial bench console",
+    "shareSession": "Share session",
+    "manageSession": "Manage session"
+  },
+  "peerShare": {
+    "title": "Share a serial session",
+    "subtitle": "Open a direct, temporary link to your serial bench—or join one you trust.",
+    "close": "Close share dialog",
+    "modeLabel": "Choose how to use P2P sharing",
+    "localTools": "Local shortcuts",
+    "role": {
+      "idle": "Offline",
+      "host": "Host",
+      "guest": "Guest"
+    },
+    "status": {
+      "idle": "Session offline",
+      "starting": "Opening session…",
+      "waiting": "Ready for guests",
+      "joining": "Joining session…",
+      "connected": "P2P link online",
+      "reconnecting": "Restoring link…",
+      "error": "Link needs attention"
+    },
+    "device": {
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "permission": {
+      "readOnly": "Read only",
+      "control": "Control enabled"
+    },
+    "errors": {
+      "browserIncompatible": "This browser cannot create a WebRTC sharing session.",
+      "network": "The signaling service could not be reached. Check your connection and try again.",
+      "peerUnavailable": "This session is unavailable or has ended. Check the invitation with the host.",
+      "sessionFull": "This session has reached its five-guest limit.",
+      "incompatibleProtocol": "The host uses an incompatible SerialPeer protocol version.",
+      "connectionFailed": "The direct P2P link could not be established.",
+      "writeDenied": "The host has not granted serial write control.",
+      "writeFailed": "The remote device could not complete the serial write.",
+      "configuration": "The P2P service configuration is invalid.",
+      "unknown": "The sharing session encountered an unexpected error."
+    },
+    "notices": {
+      "hostEnded": "The host ended this serial sharing session.",
+      "kicked": "The host removed you from this serial sharing session.",
+      "dismiss": "Dismiss notification"
+    },
+    "sessionBar": {
+      "label": "P2P session status",
+      "peerCount": "Peers: {count}",
+      "controlRequests": "Control requests: {count}",
+      "manage": "Manage",
+      "streamGap": "Some serial output was skipped ({fromSeq}–{toSeq}).",
+      "announcement": "Session {status}. Serial device {device}."
+    },
+    "create": {
+      "tab": "Create a share",
+      "localDevice": "Serial",
+      "privateLink": "P2P link",
+      "guests": "Guests",
+      "deviceReady": "Local serial device is ready",
+      "deviceRequired": "Connect your serial device first",
+      "readyHint": "Guests join read-only. You decide who can send data.",
+      "connectHint": "Close this panel, connect the device, then return to start sharing.",
+      "starting": "Opening secure link…",
+      "action": "Create sharing session"
+    },
+    "join": {
+      "tab": "Join a session",
+      "invitationFound": "Invitation link detected",
+      "confirmHint": "Review the session and choose Join. Nothing connects automatically.",
+      "sessionId": "Session ID",
+      "sessionPlaceholder": "sp-…",
+      "displayName": "Your display name",
+      "namePlaceholder": "e.g. Lab laptop",
+      "rememberName": "Remember this name on this device",
+      "joining": "Negotiating direct link…",
+      "action": "Join session",
+      "privacy": "Serial data travels over the encrypted WebRTC link. The session ID acts as the invitation key."
+    },
+    "host": {
+      "title": "Sharing console",
+      "subtitle": "Invite collaborators and grant write control only when it is needed.",
+      "onAir": "Session is on air",
+      "inviteHint": "Scan the code or send the link. Guests confirm before connecting.",
+      "sessionId": "Session ID",
+      "shareLink": "Share invitation link",
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "share": "Share",
+      "shareTitle": "Join my SerialPeer session",
+      "shareText": "Open this invitation to view my live serial session.",
+      "copyAnnouncement": "Invitation link copied to clipboard.",
+      "copyError": "The link could not be copied. Select and copy it manually.",
+      "participantsEyebrow": "Access panel",
+      "participants": "Participants ({count})",
+      "capacity": "{count}/5 connected",
+      "waiting": "Listening for guests",
+      "waitingHint": "Share the invitation above to begin collaborating.",
+      "anonymous": "Unnamed guest",
+      "requesting": "Requests control",
+      "grantControl": "Grant serial write control",
+      "revokeControl": "Revoke serial write control",
+      "denyControl": "Decline control request",
+      "grant": "Grant",
+      "revoke": "Revoke",
+      "removeGuest": "Remove guest",
+      "confirmRemove": "Click again to remove this guest",
+      "securityNote": "New and reconnected guests are read-only until you explicitly grant control.",
+      "endSession": "End sharing",
+      "confirmEnd": "Click again to end"
+    },
+    "guest": {
+      "title": "Remote serial session",
+      "subtitle": "Live output is shared from the host. Write access always requires approval.",
+      "connectedHint": "The direct link is ready. New serial output appears in the monitor.",
+      "deviceOfflineHint": "The host is online, but its serial device is currently unavailable.",
+      "session": "Session",
+      "remoteDevice": "Remote device",
+      "permission": "Access",
+      "requestControl": "Request control",
+      "requestSent": "Request sent",
+      "requestAnnouncement": "The host has been asked for serial write control.",
+      "controlGranted": "Control granted",
+      "controlGrantedHint": "Commands from this browser can now be sent to the host device.",
+      "controlGrantedAnnouncement": "Serial write control is enabled.",
+      "readOnlyAnnouncement": "This session is read only.",
+      "leave": "Leave session"
+    },
+    "remote": {
+      "eyebrow": "Remote endpoint",
+      "title": "Shared device",
+      "session": "Session",
+      "device": "Serial device",
+      "permission": "Your access",
+      "controlHint": "Quick commands and scheduled sends run from this browser and travel to the host.",
+      "readOnlyHint": "You can follow live output. Ask the host before sending commands.",
+      "details": "Details"
+    }
   },
   "common": {
     "cancel": "Cancel",

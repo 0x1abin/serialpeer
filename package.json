@@ -3,6 +3,9 @@
   "name": "serialpeer",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "build": "nuxt build",
     "build-sw": "SW=true nuxi build",
@@ -11,7 +14,11 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "generate-icons": "node scripts/generate-pwa-icons.js"
+    "generate-icons": "node scripts/generate-pwa-icons.js",
+    "typecheck": "nuxi typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@nuxtjs/color-mode": "^3.5.2",
@@ -26,14 +33,20 @@
     "idb": "^8.0.1",
     "nuxt": "^3.15.1",
     "nuxt-icon": "^0.6.10",
+    "peerjs": "^1.5.5",
     "pinia": "^2.3.0",
+    "qrcode.vue": "^3.10.0",
     "theme-change": "^2.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@types/file-saver": "^2.0.7",
     "@types/w3c-web-serial": "^1.0.7",
     "@vite-pwa/nuxt": "^0.10.6",
+    "peer": "^1.0.2",
     "sharp": "^0.33.5",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.10",
+    "vue-tsc": "~2.1.6"
   }
 }
