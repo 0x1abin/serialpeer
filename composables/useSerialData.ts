@@ -6,6 +6,9 @@ export interface SerialMessage {
   format: 'HEX' | 'ASCII' | 'RAW';
 }
 
+export type SerialPayload = Uint8Array | string
+export type SerialFormat = 'ASCII' | 'HEX' | 'RAW'
+
 export function useSerialData() {
   const reader = ref<ReadableStreamDefaultReader | null>(null)
   const writer = ref<WritableStreamDefaultWriter | null>(null)
@@ -63,7 +66,7 @@ export function useSerialData() {
    * @param data - Data to send
    * @param format - Data format ('ASCII' | 'HEX' | 'RAW')
    */
-  async function sendData(data: Uint8Array | string, format: 'ASCII' | 'HEX' | 'RAW' = 'ASCII') {
+  async function sendData(data: SerialPayload, format: SerialFormat = 'ASCII') {
     if (!writer.value) return
 
     try {

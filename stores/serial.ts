@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
 import { useSerialPort } from '~/composables/useSerialPort'
 import type { SerialConfig } from '~/composables/useSerialPort'
-import type { QuickCommand, TimedCommand } from '~/composables/interface'
+import type { QuickCommand, SerialEvent, TimedCommand } from '~/composables/interface'
 import { useSerialData } from '~/composables/useSerialData'
+import type { SerialFormat, SerialPayload } from '~/composables/useSerialData'
 import { useLogRecord } from '~/composables/useLogRecord'
 import { useCommand } from '~/composables/useCommand'
 
@@ -11,6 +12,11 @@ export interface LogConfig {
   autoScroll: boolean;
   showTimestamp: boolean;
 }
+
+export type RemoteSerialSender = (
+  data: SerialPayload,
+  format: SerialFormat
+) => Promise<unknown>
 
 export const useSerialStore = defineStore('serial', () => {
   // Plain map — the listener arrays are never read reactively.
@@ -25,7 +31,7 @@ export const useSerialStore = defineStore('serial', () => {
   const {
     startReading,
     stopReading,
-    sendData,
+    sendData: sendLocalDataInternal,
     onData,
   } = useSerialData()
 
@@ -58,6 +64,18 @@ export const useSerialStore = defineStore('serial', () => {
     parity: 'none',
   })
 
+  // A guest session is a second serial transport. Keep it separate from the
+  // physical port so the UI can distinguish "device online" from "peer online".
+  const isSessionConnected = ref(false)
+  const remoteWriteAllowed = ref(false)
+  let remoteSender: RemoteSerialSender | null = null
+
+  const canSend = computed(() =>
+    isConnected.value
+    || Boolean(isSessionConnected.value && remoteWriteAllowed.value && remoteSender)
+  )
+  const canReceive = computed(() => isConnected.value || isSessionConnected.value)
+
   // Holds an i18n key (or null), rendered via $t() in the UI.
   const error = ref<string | null>(null)
 
@@ -70,6 +88,10 @@ export const useSerialStore = defineStore('serial', () => {
    */
   async function handleConnect() {
     error.value = null
+    if (isSessionConnected.value) {
+      error.value = 'serialConnect.errors.remoteSessionActive'
+      return
+    }
     try {
       stopAllTimedCommands()
 
@@ -125,6 +147,56 @@ export const useSerialStore = defineStore('serial', () => {
     eventListeners[event]?.forEach(listener => listener({ key: event, data }))
   }
 
+  /** Write directly to the physical serial port (used by the P2P host). */
+  async function sendLocalData(data: SerialPayload, format: SerialFormat = 'ASCII') {
+    if (!isConnected.value) {
+      const err = new Error('The local serial port is not connected')
+      err.name = 'InvalidStateError'
+      throw err
+    }
+    return sendLocalDataInternal(data, format)
+  }
+
+  /** Write to whichever transport owns the current workspace. */
+  async function sendData(data: SerialPayload, format: SerialFormat = 'ASCII') {
+    if (isConnected.value) {
+      return sendLocalData(data, format)
+    }
+    if (isSessionConnected.value && remoteWriteAllowed.value && remoteSender) {
+      return remoteSender(data, format)
+    }
+
+    const err = new Error('The serial session is read-only or disconnected')
+    err.name = 'NotAllowedError'
+    throw err
+  }
+
+  function attachRemoteEndpoint(sender: RemoteSerialSender) {
+    if (isConnected.value) {
+      throw new Error('Disconnect the local serial port before joining a remote session')
+    }
+    remoteSender = sender
+  }
+
+  function setRemoteSessionState(connected: boolean, canWrite: boolean) {
+    isSessionConnected.value = connected
+    remoteWriteAllowed.value = connected && canWrite
+    if (!remoteWriteAllowed.value) stopAllTimedCommands()
+  }
+
+  function detachRemoteEndpoint() {
+    remoteSender = null
+    isSessionConnected.value = false
+    remoteWriteAllowed.value = false
+    stopAllTimedCommands()
+    if (isLogRecording.value) void stopLogRecording()
+  }
+
+  /** Feed host output through the same event path used by the local terminal. */
+  function injectPeerData(data: string) {
+    triggerEvent('data', data)
+  }
+
   onData.value = (data: string) => {
     triggerEvent('data', data)
   }
@@ -134,10 +206,18 @@ export const useSerialStore = defineStore('serial', () => {
     quickCommands,
     timedCommands,
     isConnected,
+    isSessionConnected,
+    canSend,
+    canReceive,
     onData,
     connect: handleConnect,
     disconnect: handleDisconnect,
     sendData,
+    sendLocalData,
+    attachRemoteEndpoint,
+    setRemoteSessionState,
+    detachRemoteEndpoint,
+    injectPeerData,
     addQuickCommand,
     removeQuickCommand,
     updateQuickCommand,

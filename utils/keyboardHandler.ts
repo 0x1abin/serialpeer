@@ -10,7 +10,7 @@ export async function handleKeyboardEvent(
   e: TerminalKeyEvent,
   store: SerialStore
 ) {
-  if (!store.isConnected) return
+  if (!store.canSend) return
   
   e.domEvent.preventDefault()
   
@@ -66,4 +66,4 @@ async function handleRegularKey(
   } else {
     await store.sendData(key, 'ASCII')
   }
-} 
+}

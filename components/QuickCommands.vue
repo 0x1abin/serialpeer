@@ -47,8 +47,8 @@
               </button>
               <button 
                 class="btn btn-sm"
-                @click="() => store.sendQuickCommand(cmd)"
-                :disabled="!store.isConnected"
+                @click="sendCommand(cmd)"
+                :disabled="!store.canSend"
                 :title="$t('quickCommands.send')"
               >
                 {{ $t('quickCommands.send') }}
@@ -159,5 +159,9 @@ function handleSubmit() {
     })
   }
   showDialog.value = false
+}
+
+function sendCommand(command: QuickCommand) {
+  void store.sendQuickCommand(command).catch(() => undefined)
 }
 </script>

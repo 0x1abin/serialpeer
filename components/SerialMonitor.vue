@@ -1,5 +1,5 @@
 <template>
-  <div class="card bg-base-200" :class="{ 'fixed inset-0 z-50': isMaximized }">
+  <div class="serial-monitor-card card bg-base-200" :class="{ 'fixed inset-0 z-50': isMaximized }">
     <div class="card-body p-4">
       <div class="flex justify-between items-center mb-2">
         <h2 class="card-title">{{ $t('serialMonitor.title') }}</h2>
@@ -64,7 +64,11 @@ onMounted(() => {
   initTerminal(terminalContainer.value)
 
   // 设置键盘事件监听
-  terminal.value?.onKey(e => handleKeyboardEvent(e, store))
+  terminal.value?.onKey(e => {
+    void handleKeyboardEvent(e, store).catch(error => {
+      console.error('Failed to send terminal key:', error)
+    })
+  })
 
   // 设置粘贴事件监听
   terminal.value?.onData(handlePasteData)
@@ -81,9 +85,11 @@ onUnmounted(() => {
 })
 
 function handlePasteData(data: string) {
-  if (!store.isConnected) return
+  if (!store.canSend) return
   if (data.length > 1) {
-    store.sendData(data, 'ASCII')
+    void store.sendData(data, 'ASCII').catch(error => {
+      console.error('Failed to paste into serial session:', error)
+    })
   }
 }
 
@@ -133,19 +139,19 @@ onMounted(() => {
 })
 </script>
 
-<style>
-.xterm {
+<style scoped>
+:deep(.xterm) {
   height: 100%;
   padding: 8px;
   border-radius: 0.5rem;
 }
 
-.xterm-viewport {
+:deep(.xterm-viewport) {
   overflow-y: auto !important;
   border-radius: 0.5rem;
 }
 
-.card {
+.serial-monitor-card {
   transition: all 0.3s ease;
 }
 
@@ -153,7 +159,7 @@ onMounted(() => {
   padding: 1rem;
 }
 
-.xterm:focus {
+:deep(.xterm:focus) {
   outline: 2px solid var(--p);
   outline-offset: -2px;
   border-radius: 0.5rem;

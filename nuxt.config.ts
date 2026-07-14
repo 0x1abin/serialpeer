@@ -75,7 +75,7 @@ export default defineNuxtConfig({
       periodicSyncForUpdates: 3600
     },
     devOptions: {
-      enabled: true,
+      enabled: process.env.PWA_DEV_DISABLED !== 'true',
       suppressWarnings: true,
       navigateFallback: '/',
       type: 'module'
@@ -117,7 +117,16 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      themes: tailwindConfig.daisyui.themes
+      themes: tailwindConfig.daisyui.themes,
+      peer: {
+        // Leave host empty to use the public PeerJS Cloud signalling service.
+        // Every value can be overridden with NUXT_PUBLIC_PEER_* variables.
+        host: '',
+        port: 443,
+        path: '/',
+        secure: true,
+        iceServersJson: ''
+      }
     }
   }
 })
