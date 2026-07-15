@@ -20,10 +20,17 @@
     },
     "connect": "Connect",
     "disconnect": "Disconnect",
+    "status": {
+      "disconnected": "Offline",
+      "connecting": "Connecting",
+      "connected": "Connected",
+      "disconnecting": "Disconnecting"
+    },
     "errors": {
       "connectFailed": "Connection failed. Check the device is connected and not in use by another program.",
       "unsupported": "Web Serial is not supported in this browser. Use Chrome or Edge.",
-      "remoteSessionActive": "Leave the remote session before connecting a local serial device."
+      "remoteSessionActive": "Leave the remote session before connecting a local serial device.",
+      "invalidBaudRate": "Enter a positive whole-number baud rate."
     }
   },
   "serialSender": {
@@ -34,7 +41,12 @@
       "hex": "HEX"
     },
     "autoNewline": "Auto Newline",
-    "send": "Send"
+    "send": "Send",
+    "remoteOffline": "The host serial device is offline.",
+    "readOnly": "Request control from the host before sending.",
+    "notConnected": "Connect a serial device before sending.",
+    "sendFailed": "Send failed",
+    "sendFailedHint": "The data could not be written to the active serial endpoint."
   },
   "quickCommands": {
     "title": "Quick Commands",
@@ -45,11 +57,19 @@
     "send": "Send",
     "quickCommand": "Quick Command",
     "duplicateNameError": "A command with this name already exists. Please use a different name.",
+    "deleteTitle": "Delete quick command?",
+    "deleteDescription": "This command will be removed from the bench. Timers that reference it may no longer run.",
+    "validation": {
+      "nameRequired": "Enter a command name.",
+      "commandRequired": "Enter the data to send.",
+      "hexPairs": "HEX data must contain complete byte pairs."
+    },
     "form": {
       "name": "Name",
       "command": "Command",
       "format": "Format",
-      "addNewline": "Add Newline"
+      "addNewline": "Add Newline",
+      "description": "Save a reusable serial payload for one-click sending."
     }
   },
   "timedCommands": {
@@ -63,9 +83,18 @@
     "once": "Once",
     "start": "Start",
     "stop": "Stop",
+    "unknownCommand": "Missing command",
+    "requiresQuickCommand": "Create a quick command before adding a timer.",
+    "deleteTitle": "Delete timed command?",
+    "deleteDescription": "This scheduled command will be removed permanently.",
+    "validation": {
+      "commandRequired": "Select a quick command.",
+      "interval": "Use a whole-number interval of at least 100 ms."
+    },
     "form": {
       "quickCommand": "Quick Command",
-      "selectCommand": "Select a command"
+      "selectCommand": "Select a command",
+      "description": "Schedule a saved command once or on a repeating interval."
     }
   },
   "logRecords": {
@@ -78,6 +107,8 @@
     "download": "Download",
     "delete": "Delete",
     "confirmDelete": "Delete this log file? This cannot be undone.",
+    "deleteTitle": "Delete log record?",
+    "deleteFailed": "The log record could not be deleted.",
     "timeFormat": {
       "justNow": "Just now",
       "minutesAgo": "{n} minutes ago",
@@ -197,9 +228,13 @@
       "revoke": "Revoke",
       "removeGuest": "Remove guest",
       "confirmRemove": "Click again to remove this guest",
+      "removeTitle": "Remove this guest?",
+      "removeDescription": "{name} will be disconnected and must use the invitation again to rejoin.",
       "securityNote": "New and reconnected guests are read-only until you explicitly grant control.",
       "endSession": "End sharing",
-      "confirmEnd": "Click again to end"
+      "confirmEnd": "Click again to end",
+      "endTitle": "End the sharing session?",
+      "endDescription": "Every guest will be disconnected and this invitation will stop working."
     },
     "guest": {
       "title": "Remote serial session",
@@ -229,12 +264,26 @@
       "details": "Details"
     }
   },
+  "workbench": {
+    "toggleSidebar": "Toggle tools sidebar",
+    "openTools": "Open bench tools",
+    "appearance": "Appearance",
+    "colorMode": "Color mode",
+    "language": "Language",
+    "device": "Device",
+    "commands": "Commands",
+    "logs": "Logs",
+    "tools": "Bench tools",
+    "toolsDescription": "Connection, command and log controls",
+    "collapseSidebar": "Collapse sidebar"
+  },
   "common": {
     "cancel": "Cancel",
     "save": "Save",
     "add": "Add",
     "edit": "Edit",
     "delete": "Delete",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "actions": "Actions"
   }
 }
