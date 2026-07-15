@@ -62,8 +62,9 @@ test('shares a serial session, grants control, and ends it cleanly', async ({ br
       .toContain('AT+PING')
 
     await host.getByTestId('end-session-button').click()
-    await expect(host.getByTestId('end-session-button')).toContainText('Click again')
-    await host.getByTestId('end-session-button').click()
+    const endConfirmation = host.getByRole('dialog', { name: 'End the sharing session?' })
+    await expect(endConfirmation).toBeVisible()
+    await endConfirmation.getByTestId('confirm-destructive-action').click()
     await expect(guest.getByTestId('session-status')).toHaveCount(0)
     await expect(guest.getByTestId('peer-notice')).toContainText('host ended')
     await expect(guestSender).toBeDisabled()

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.12.0 || ^24.11.0 || >=26.0.0"
   },
   "scripts": {
     "build": "nuxt build",
@@ -15,38 +15,39 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "generate-icons": "node scripts/generate-pwa-icons.js",
-    "typecheck": "nuxi typecheck",
+    "typecheck": "nuxt prepare && vue-tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@nuxtjs/color-mode": "^3.5.2",
-    "@nuxtjs/i18n": "^9.1.1",
-    "@nuxtjs/tailwindcss": "^6.12.2",
-    "@pinia/nuxt": "^0.9.0",
+    "@iconify-json/lucide": "^1.2.117",
+    "@nuxt/ui": "^4.9.0",
+    "@nuxtjs/i18n": "^10.4.1",
+    "@pinia/nuxt": "^0.11.3",
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/addon-web-links": "^0.11.0",
     "@xterm/xterm": "^5.5.0",
-    "daisyui": "^4.12.23",
     "file-saver": "^2.0.5",
     "idb": "^8.0.1",
-    "nuxt": "^3.15.1",
-    "nuxt-icon": "^0.6.10",
+    "nuxt": "^4.4.8",
     "peerjs": "^1.5.5",
-    "pinia": "^2.3.0",
+    "pinia": "^3.0.4",
     "qrcode.vue": "^3.10.0",
-    "theme-change": "^2.5.0"
+    "tailwindcss": "^4.3.2",
+    "vue-router": "^5.1.0"
   },
   "devDependencies": {
+    "@nuxt/kit": "^4.4.8",
+    "@nuxt/schema": "^4.4.8",
     "@playwright/test": "^1.61.1",
     "@types/file-saver": "^2.0.7",
     "@types/w3c-web-serial": "^1.0.7",
-    "@vite-pwa/nuxt": "^0.10.6",
+    "@vite-pwa/nuxt": "^1.1.1",
     "peer": "^1.0.2",
     "sharp": "^0.33.5",
     "typescript": "^5.7.2",
     "vitest": "^4.1.10",
-    "vue-tsc": "~2.1.6"
+    "vue-tsc": "^3.3.7"
   }
 }

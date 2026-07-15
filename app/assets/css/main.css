@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+:root {
+  color-scheme: light;
+  --ui-primary: var(--ui-color-primary-700);
+  --ui-secondary: var(--ui-color-secondary-700);
+  --ui-success: var(--ui-color-success-800);
+  --ui-warning: var(--ui-color-warning-800);
+  --ui-error: var(--ui-color-error-700);
+  --ui-bg: #f5f7fa;
+  --ui-bg-muted: #edf2f6;
+  --ui-bg-elevated: #ffffff;
+  --ui-bg-accented: #e2e8f0;
+  --ui-border: #cbd5e1;
+  --ui-border-muted: #dde5ec;
+  --ui-border-accented: #b8c5d1;
+  --ui-text: #253243;
+  --ui-text-muted: #526277;
+  --ui-text-dimmed: #5f6f82;
+  --ui-text-highlighted: #111c28;
+  --ui-radius: 0.25rem;
+  --bench-grid: color-mix(in srgb, var(--ui-text) 4%, transparent);
+  --bench-glow-a: color-mix(in srgb, var(--ui-primary) 10%, transparent);
+  --bench-glow-b: color-mix(in srgb, var(--ui-secondary) 7%, transparent);
+  --panel-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 72%, transparent),
+    0 5px 16px color-mix(in srgb, #142231 7%, transparent);
+  --brand-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 58%),
+    0 3px 10px rgb(21 37 56 / 7%);
+  --console-bg: #f8fafc;
+  --console-shell: #ffffff;
+  --console-border: #cbd5e1;
+  --console-text: #1e293b;
+  --console-cursor: #0369a1;
+  --console-cursor-accent: #f8fafc;
+  --console-selection: #bfdbfeb3;
+  --console-selection-foreground: #0f172a;
+  --console-selection-inactive: #dbeafe99;
+  --console-scrollbar: #94a3b8;
+  --console-backdrop: rgb(15 23 42 / 30%);
+  --console-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    inset 0 0 0 1px rgb(148 163 184 / 8%);
+  --console-dialog-shadow: 0 24px 60px rgb(15 23 42 / 22%);
+  --console-ansi-black: #0f172a;
+  --console-ansi-red: #b91c1c;
+  --console-ansi-green: #047857;
+  --console-ansi-yellow: #854d0e;
+  --console-ansi-blue: #1d4ed8;
+  --console-ansi-magenta: #7e22ce;
+  --console-ansi-cyan: #155e75;
+  --console-ansi-white: #475569;
+  --console-ansi-bright-black: #64748b;
+  --console-ansi-bright-red: #dc2626;
+  --console-ansi-bright-green: #15803d;
+  --console-ansi-bright-yellow: #92400e;
+  --console-ansi-bright-blue: #2563eb;
+  --console-ansi-bright-magenta: #9333ea;
+  --console-ansi-bright-cyan: #0e7490;
+  --console-ansi-bright-white: #1e293b;
+}
+
+.dark {
+  color-scheme: dark;
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-secondary: var(--ui-color-secondary-400);
+  --ui-success: var(--ui-color-success-400);
+  --ui-warning: var(--ui-color-warning-400);
+  --ui-error: var(--ui-color-error-400);
+  --ui-bg: #08111b;
+  --ui-bg-muted: #0c1824;
+  --ui-bg-elevated: #111f2c;
+  --ui-bg-accented: #172837;
+  --ui-border: #294052;
+  --ui-border-muted: #1a2c3b;
+  --ui-border-accented: #385269;
+  --ui-text: #cfd9e3;
+  --ui-text-muted: #9fb0bf;
+  --ui-text-dimmed: #8fa2b3;
+  --ui-text-highlighted: #f2f7fb;
+  --bench-grid: color-mix(in srgb, white 3.5%, transparent);
+  --bench-glow-a: color-mix(in srgb, var(--ui-primary) 12%, transparent);
+  --bench-glow-b: color-mix(in srgb, var(--ui-secondary) 8%, transparent);
+  --panel-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 5%, transparent),
+    0 7px 20px color-mix(in srgb, black 22%, transparent);
+  --brand-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 8%),
+    0 3px 10px rgb(0 0 0 / 18%);
+  --console-bg: #071018;
+  --console-shell: #111f2c;
+  --console-border: #1d3344;
+  --console-text: #d8e7f0;
+  --console-cursor: #38bdf8;
+  --console-cursor-accent: #071018;
+  --console-selection: #1d4ed866;
+  --console-selection-foreground: #f8fafc;
+  --console-selection-inactive: #33415555;
+  --console-scrollbar: #294459;
+  --console-backdrop: rgb(2 6 23 / 72%);
+  --console-shadow:
+    inset 0 0 0 1px color-mix(in srgb, white 2.5%, transparent),
+    inset 0 22px 70px color-mix(in srgb, #1e90ff 4%, transparent);
+  --console-dialog-shadow: 0 24px 64px rgb(0 0 0 / 48%);
+  --console-ansi-black: #0b1621;
+  --console-ansi-red: #fb7185;
+  --console-ansi-green: #34d399;
+  --console-ansi-yellow: #fbbf24;
+  --console-ansi-blue: #60a5fa;
+  --console-ansi-magenta: #c084fc;
+  --console-ansi-cyan: #22d3ee;
+  --console-ansi-white: #e2e8f0;
+  --console-ansi-bright-black: #64748b;
+  --console-ansi-bright-red: #fda4af;
+  --console-ansi-bright-green: #6ee7b7;
+  --console-ansi-bright-yellow: #fde68a;
+  --console-ansi-bright-blue: #93c5fd;
+  --console-ansi-bright-magenta: #d8b4fe;
+  --console-ansi-bright-cyan: #67e8f9;
+  --console-ansi-bright-white: #f8fafc;
+}
+
+@layer base {
+  html,
+  body,
+  #__nuxt {
+    min-height: 100%;
+  }
+
+  html {
+    font-size: 16px;
+  }
+
+  body {
+    min-width: 320px;
+    overflow: hidden;
+    letter-spacing: normal;
+    line-height: 1.5;
+  }
+
+  html[lang^="zh"] body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--ui-primary) 26%, transparent);
+  }
+}
+
+.bench-grid {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(var(--bench-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bench-grid) 1px, transparent 1px),
+    radial-gradient(circle at 6% 0%, var(--bench-glow-a), transparent 34rem),
+    radial-gradient(circle at 96% 20%, var(--bench-glow-b), transparent 30rem),
+    var(--ui-bg);
+  background-size: 24px 24px, 24px 24px, auto, auto, auto;
+}
+
+.instrument-panel {
+  border: 1px solid var(--ui-border);
+  background: color-mix(in srgb, var(--ui-bg-elevated) 98%, transparent);
+  box-shadow: var(--panel-shadow);
+}
+
+.bench-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ui-text-dimmed);
+}
+
+.bench-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-text-muted);
+}
+
+html[lang^="zh"] .bench-eyebrow,
+html[lang^="zh"] .bench-label {
+  font-family: inherit;
+  font-size: 0.75rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.status-lamp {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--ui-text-dimmed);
+}
+
+.status-lamp--online {
+  background: var(--ui-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-success) 15%, transparent), 0 0 12px color-mix(in srgb, var(--ui-success) 45%, transparent);
+}
+
+.status-lamp--working {
+  background: var(--ui-warning);
+  animation: bench-breathe 1.35s ease-in-out infinite;
+}
+
+.status-lamp--error {
+  background: var(--ui-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-error) 14%, transparent);
+}
+
+.console-surface {
+  border: 1px solid var(--console-border);
+  background: var(--console-bg);
+  color: var(--console-text);
+  box-shadow: var(--console-shadow);
+}
+
+.console-backdrop {
+  background: var(--console-backdrop);
+  backdrop-filter: blur(6px);
+}
+
+.console-dialog {
+  border-color: var(--console-border);
+  background: var(--console-shell);
+  box-shadow: var(--console-dialog-shadow);
+}
+
+.bench-scrollbar {
+  scrollbar-color: color-mix(in srgb, var(--ui-text) 22%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+@keyframes bench-breathe {
+  50% {
+    opacity: 0.65;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ui-warning) 14%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

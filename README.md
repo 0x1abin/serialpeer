@@ -1,6 +1,6 @@
 # SerialPeer
 
-SerialPeer is a Nuxt 3 Web Serial console with live peer-to-peer sharing. A host
+SerialPeer is a Nuxt 4 Web Serial console with live peer-to-peer sharing. A host
 connects a serial device, creates a session, and sends its invitation link to up
 to five guests. Guests can watch the output immediately and can write to the
 device only after the host grants control.
@@ -15,11 +15,13 @@ device only after the host grants control.
   guest independently.
 - Replay a bounded window of output for guests that join late or reconnect.
 - Record and export logs locally, and manage local quick or timed commands.
-- Use English or Chinese, light/dark themes, and an installable PWA interface.
+- Use English or Chinese, light/dark/system themes, and an installable PWA interface.
+- Keep the serial monitor and sender in view while desktop tools live in a
+  resizable sidebar and mobile tools open from a bottom drawer.
 
 ## Requirements
 
-- Node.js 22
+- Node.js 22.12 or a newer supported LTS release
 - npm
 - Chrome or Edge for the host (Web Serial and WebRTC support)
 - A WebRTC-capable modern browser for guests that only watch or send remotely
@@ -118,11 +120,12 @@ serial hardware.
 
 ## Tech stack
 
-- [Nuxt 3](https://nuxt.com/)
+- [Nuxt 4](https://nuxt.com/)
+- [Nuxt UI v4](https://ui.nuxt.com/)
 - [PeerJS](https://peerjs.com/)
 - [Web Serial API](https://developer.mozilla.org/docs/Web/API/Web_Serial_API)
 - [Pinia](https://pinia.vuejs.org/)
-- [DaisyUI](https://daisyui.com/)
+- [Tailwind CSS v4](https://tailwindcss.com/)
 - [xterm.js](https://xtermjs.org/)
 
 ## License

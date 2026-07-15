@@ -1,24 +1,38 @@
 import { defineNuxtConfig } from 'nuxt/config'
 import pkg from './package.json'
-import tailwindConfig from './tailwind.config'
 
 export default defineNuxtConfig({
   ssr: false,
   modules: [
-    '@nuxtjs/tailwindcss',
-    '@nuxtjs/color-mode',
+    '@nuxt/ui',
     '@pinia/nuxt',
-    'nuxt-icon',
     '@vite-pwa/nuxt',
     '@nuxtjs/i18n'
   ],
+
+  css: ['~/assets/css/main.css'],
+
+  ui: {
+    theme: {
+      transitions: true,
+      defaultVariants: {
+        color: 'primary',
+        size: 'md'
+      }
+    }
+  },
 
   colorMode: {
     classSuffix: '',
     fallback: 'light',
     preference: 'system',
-    dataValue: 'theme',
     storageKey: 'nuxt-color-mode'
+  },
+
+  icon: {
+    clientBundle: {
+      scan: true
+    }
   },
 
   app: {
@@ -27,7 +41,8 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'SerialPeer - Modern Web Serial Debug Tool with P2P Sharing' }
+        { name: 'description', content: 'SerialPeer - Modern Web Serial Debug Tool with P2P Sharing' },
+        { name: 'theme-color', content: '#f5f7fa' }
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }
@@ -47,7 +62,8 @@ export default defineNuxtConfig({
       name: 'SerialPeer',
       short_name: 'SerialPeer',
       description: 'SerialPeer - Modern Web Serial Debug Tool with P2P Sharing',
-      theme_color: '#ffffff',
+      theme_color: '#f5f7fa',
+      background_color: '#f5f7fa',
       icons: [
         {
           src: '/pwa-192x192.png',
@@ -83,6 +99,9 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    optimizeDeps: {
+      include: ['workbox-window']
+    },
     define: {
       'import.meta.env.VITE_APP_VERSION': JSON.stringify(pkg.version)
     }
@@ -90,20 +109,19 @@ export default defineNuxtConfig({
 
   i18n: {
     langDir: 'locales',
-    lazy: true,
     strategy: 'no_prefix',
     locales: [
       {
         code: 'en',
         file: 'en.json',
         name: 'English',
-        iso: 'en-US'
+        language: 'en-US'
       },
       {
         code: 'zh',
         file: 'zh.json',
         name: '中文',
-        iso: 'zh-CN'
+        language: 'zh-CN'
       },
     ],
     defaultLocale: 'en',
@@ -117,7 +135,6 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      themes: tailwindConfig.daisyui.themes,
       peer: {
         // Leave host empty to use the public PeerJS Cloud signalling service.
         // Every value can be overridden with NUXT_PUBLIC_PEER_* variables.
@@ -126,6 +143,19 @@ export default defineNuxtConfig({
         path: '/',
         secure: true,
         iceServersJson: ''
+      }
+    }
+  },
+
+  typescript: {
+    tsConfig: {
+      compilerOptions: {
+        types: ['w3c-web-serial']
+      }
+    },
+    nodeTsConfig: {
+      compilerOptions: {
+        types: ['@vite-pwa/nuxt']
       }
     }
   }

@@ -20,10 +20,17 @@
     },
     "connect": "连接",
     "disconnect": "断开连接",
+    "status": {
+      "disconnected": "未连接",
+      "connecting": "连接中",
+      "connected": "已连接",
+      "disconnecting": "断开中"
+    },
     "errors": {
       "connectFailed": "连接失败。请检查设备是否已连接且未被其他程序占用。",
       "unsupported": "当前浏览器不支持 Web Serial，请使用 Chrome 或 Edge。",
-      "remoteSessionActive": "请先离开远程会话，再连接本地串口设备。"
+      "remoteSessionActive": "请先离开远程会话，再连接本地串口设备。",
+      "invalidBaudRate": "请输入正整数波特率。"
     }
   },
   "serialSender": {
@@ -34,7 +41,12 @@
       "hex": "HEX"
     },
     "autoNewline": "自动换行",
-    "send": "发送"
+    "send": "发送",
+    "remoteOffline": "分享者的串口设备当前离线。",
+    "readOnly": "请先向分享者申请控制权再发送。",
+    "notConnected": "请先连接串口设备再发送。",
+    "sendFailed": "发送失败",
+    "sendFailedHint": "无法向当前串口端点写入数据。"
   },
   "quickCommands": {
     "title": "快捷命令",
@@ -45,11 +57,19 @@
     "send": "发送",
     "quickCommand": "快捷命令",
     "duplicateNameError": "已存在相同名称的命令，请使用其他名称。",
+    "deleteTitle": "删除快捷命令？",
+    "deleteDescription": "该命令将从工作台移除，引用它的定时任务可能无法继续运行。",
+    "validation": {
+      "nameRequired": "请输入命令名称。",
+      "commandRequired": "请输入要发送的数据。",
+      "hexPairs": "HEX 数据必须由完整的字节对组成。"
+    },
     "form": {
       "name": "名称",
       "command": "命令",
       "format": "格式",
-      "addNewline": "添加换行"
+      "addNewline": "添加换行",
+      "description": "保存可复用的串口数据，以便一键发送。"
     }
   },
   "timedCommands": {
@@ -63,9 +83,18 @@
     "once": "单次",
     "start": "开始",
     "stop": "停止",
+    "unknownCommand": "命令已缺失",
+    "requiresQuickCommand": "请先创建快捷命令，再添加定时任务。",
+    "deleteTitle": "删除定时命令？",
+    "deleteDescription": "该定时任务将被永久移除。",
+    "validation": {
+      "commandRequired": "请选择快捷命令。",
+      "interval": "请输入不小于 100 毫秒的整数间隔。"
+    },
     "form": {
       "quickCommand": "快捷命令",
-      "selectCommand": "选择命令"
+      "selectCommand": "选择命令",
+      "description": "让已保存的命令执行一次或按固定间隔循环执行。"
     }
   },
   "logRecords": {
@@ -78,6 +107,8 @@
     "download": "下载",
     "delete": "删除",
     "confirmDelete": "确定删除此日志文件？此操作无法撤销。",
+    "deleteTitle": "删除日志记录？",
+    "deleteFailed": "日志记录删除失败。",
     "timeFormat": {
       "justNow": "刚刚",
       "minutesAgo": "{n}分钟前",
@@ -197,9 +228,13 @@
       "revoke": "撤权",
       "removeGuest": "移除访客",
       "confirmRemove": "再次点击以移除该访客",
+      "removeTitle": "移除这位访客？",
+      "removeDescription": "{name} 将被断开，需要再次使用邀请链接才能重新加入。",
       "securityNote": "新加入或重连的访客默认为只读，必须由你明确授权。",
       "endSession": "结束分享",
-      "confirmEnd": "再次点击以结束"
+      "confirmEnd": "再次点击以结束",
+      "endTitle": "结束分享会话？",
+      "endDescription": "所有访客都会断开连接，当前邀请链接也将失效。"
     },
     "guest": {
       "title": "远程串口会话",
@@ -229,12 +264,26 @@
       "details": "详情"
     }
   },
+  "workbench": {
+    "toggleSidebar": "切换工具侧栏",
+    "openTools": "打开工作台工具",
+    "appearance": "外观",
+    "colorMode": "颜色模式",
+    "language": "语言",
+    "device": "设备",
+    "commands": "命令",
+    "logs": "日志",
+    "tools": "工作台工具",
+    "toolsDescription": "连接、命令和日志控制",
+    "collapseSidebar": "收起侧栏"
+  },
   "common": {
     "cancel": "取消",
     "save": "保存",
     "add": "添加",
     "edit": "编辑",
     "delete": "删除",
-    "unknown": "未知"
+    "unknown": "未知",
+    "actions": "更多操作"
   }
 }
